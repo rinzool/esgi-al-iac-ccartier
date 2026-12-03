@@ -33,3 +33,19 @@ s3.put_bucket_tagging(
 
 s3.upload_file(ZIP_PATH, BUCKET_NAME, ZIP_KEY)
 print(f"{ZIP_KEY} uploadé")
+
+FUNCTION_NAME = f"EsgiAlM2{USERNAME}Tp2Paris"
+ROLE_ARN = f"arn:aws:iam::815270442346:role/EsgiAlM2Lambda{USERNAME}Paris"
+HANDLER = "lambda_function.lambda_handler" 
+
+lambda_client = session.client("lambda")
+
+lambda_client.create_function(
+    FunctionName=FUNCTION_NAME,
+    Role=ROLE_ARN,
+    Handler=HANDLER,
+    Runtime="python3.13",
+    Code={"S3Bucket": BUCKET_NAME, "S3Key": ZIP_KEY},
+    Tags={tag["Key"]: tag["Value"] for tag in TAGS},
+)
+print(f"Lambda {FUNCTION_NAME} créée")
