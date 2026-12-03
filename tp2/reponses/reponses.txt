@@ -1,1 +1,3 @@
-Q4: ...
+Q4 : Au 2e lancement create_bucket lève l'erreur BucketAlreadyOwnedByYou car le bucket
+existe déja depuis le 1er lancement. Le script tente de le recréer sans vérifier s'il
+existe déjà donc il n'est pas idempotent.
