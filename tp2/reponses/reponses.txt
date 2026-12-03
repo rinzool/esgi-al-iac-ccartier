@@ -1,3 +1,11 @@
 Q4 : Au 2e lancement create_bucket lève l'erreur BucketAlreadyOwnedByYou car le bucket
 existe déja depuis le 1er lancement. Le script tente de le recréer sans vérifier s'il
 existe déjà donc il n'est pas idempotent.
+
+Q5 : On intercepte l'exception BucketAlreadyOwnedByYou levée par create_bucket
+Solution retenue car un seul appel API et une erreur est toujours levée si le nom
+est pris par un autre compte (BucketAlreadyExists)
+put_bucket_tagging et upload_file sont déjà idempotents car ils écrasent l'existant.
+Autres solutions envisagées :
+- head_bucket : renvoie 404 si le bucket n'existe pas, mais demande un appel en plus.
+- list_buckets : vérifier si le nom est dans la liste, mais il faut récupérer tous les buckets du compte.
