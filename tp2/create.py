@@ -49,6 +49,7 @@ try:
         Role=ROLE_ARN,
         Handler=common["handler"],
         Runtime=common["runtime"],
+        Timeout=common["timeout"],
         Code={"S3Bucket": BUCKET_NAME, "S3Key": ZIP_KEY},
         Tags=TAGS,
     )

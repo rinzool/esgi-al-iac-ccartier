@@ -23,5 +23,6 @@ lambda_client.update_function_configuration(
     FunctionName=FUNCTION_NAME,
     Runtime=common["runtime"],
     Handler=common["handler"],
+    Timeout=common["timeout"],
 )
 print(f"Lambda {FUNCTION_NAME} mise à jour ({common['runtime']})")
