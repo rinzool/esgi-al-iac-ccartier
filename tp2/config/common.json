@@ -4,6 +4,8 @@
     "runtime": "python3.14",
     "handler": "lambda_function.lambda_handler",
     "timeout": 10,
+    "zip_key": "source_code.zip",
+    "profile": "esgi",
     "tags": {
         "school": "esgi",
         "promotion": "al-m2"
