@@ -5,6 +5,8 @@ PROFILE = "esgi"
 USERNAME = "CCartier"
 
 BUCKET_NAME = f"esgi-paris-al-m2-iac-{USERNAME.lower()}-tp2"
+ZIP_KEY = "source_code_paris.zip"
+ZIP_PATH = f"source_code/{ZIP_KEY}"
 
 TAGS = [
     {"Key": "school", "Value": "esgi"},
@@ -26,3 +28,6 @@ s3.put_bucket_tagging(
 )
 
 print(f"Bucket {BUCKET_NAME} a été créer avec ses tags")
+
+s3.upload_file(ZIP_PATH, BUCKET_NAME, ZIP_KEY)
+print(f"{ZIP_KEY} uploadé")
