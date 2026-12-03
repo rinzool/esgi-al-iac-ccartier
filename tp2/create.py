@@ -3,29 +3,24 @@ import sys
 
 import boto3
 
-# Lecture du fichier de config passé en argument
-with open(sys.argv[1]) as f:
-    config = json.load(f)
-
-REGION = config["region"]
-CITY = config["city"]
-ZIP_KEY = config["zip_key"]
-
 PROFILE = "esgi"
-USERNAME = "CCartier"
+
+with open("config/common.json") as f:
+    common = json.load(f)
+with open(sys.argv[1]) as f:
+    region_config = json.load(f)
+
+REGION = region_config["region"]
+CITY = region_config["city"]
+ZIP_KEY = region_config["zip_key"]
+
+USERNAME = common["username"]
+TAGS = {**common["tags"], "user": USERNAME}
 
 BUCKET_NAME = f"esgi-{CITY.lower()}-al-m2-iac-{USERNAME.lower()}-tp2"
 ZIP_PATH = f"source_code/{ZIP_KEY}"
-
 FUNCTION_NAME = f"EsgiAlM2{USERNAME}Tp2{CITY}"
-ROLE_ARN = f"arn:aws:iam::815270442346:role/EsgiAlM2Lambda{USERNAME}{CITY}"
-HANDLER = "lambda_function.lambda_handler"
-
-TAGS = [
-    {"Key": "school", "Value": "esgi"},
-    {"Key": "promotion", "Value": "al-m2"},
-    {"Key": "user", "Value": USERNAME},
-]
+ROLE_ARN = f"arn:aws:iam::{common['account_id']}:role/EsgiAlM2Lambda{USERNAME}{CITY}"
 
 session = boto3.Session(profile_name=PROFILE, region_name=REGION)
 s3 = session.client("s3")
@@ -42,7 +37,7 @@ except s3.exceptions.BucketAlreadyOwnedByYou:
 
 s3.put_bucket_tagging(
     Bucket=BUCKET_NAME,
-    Tagging={"TagSet": TAGS},
+    Tagging={"TagSet": [{"Key": k, "Value": v} for k, v in TAGS.items()]},
 )
 
 s3.upload_file(ZIP_PATH, BUCKET_NAME, ZIP_KEY)
@@ -52,10 +47,10 @@ try:
     lambda_client.create_function(
         FunctionName=FUNCTION_NAME,
         Role=ROLE_ARN,
-        Handler=HANDLER,
-        Runtime="python3.13",
+        Handler=common["handler"],
+        Runtime=common["runtime"],
         Code={"S3Bucket": BUCKET_NAME, "S3Key": ZIP_KEY},
-        Tags={tag["Key"]: tag["Value"] for tag in TAGS},
+        Tags=TAGS,
     )
     print(f"Lambda {FUNCTION_NAME} créée")
 except lambda_client.exceptions.ResourceConflictException:
