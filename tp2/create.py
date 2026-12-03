@@ -40,12 +40,15 @@ HANDLER = "lambda_function.lambda_handler"
 
 lambda_client = session.client("lambda")
 
-lambda_client.create_function(
-    FunctionName=FUNCTION_NAME,
-    Role=ROLE_ARN,
-    Handler=HANDLER,
-    Runtime="python3.13",
-    Code={"S3Bucket": BUCKET_NAME, "S3Key": ZIP_KEY},
-    Tags={tag["Key"]: tag["Value"] for tag in TAGS},
-)
-print(f"Lambda {FUNCTION_NAME} créée")
+try:
+    lambda_client.create_function(
+        FunctionName=FUNCTION_NAME,
+        Role=ROLE_ARN,
+        Handler=HANDLER,
+        Runtime="python3.13",
+        Code={"S3Bucket": BUCKET_NAME, "S3Key": ZIP_KEY},
+        Tags={tag["Key"]: tag["Value"] for tag in TAGS},
+    )
+    print(f"Lambda {FUNCTION_NAME} créée")
+except lambda_client.exceptions.ResourceConflictException:
+    print(f"Lambda {FUNCTION_NAME} déjà existante")

@@ -9,3 +9,6 @@ put_bucket_tagging et upload_file sont déjà idempotents car ils écrasent l'ex
 Autres solutions envisagées :
 - head_bucket : renvoie 404 si le bucket n'existe pas, mais demande un appel en plus.
 - list_buckets : vérifier si le nom est dans la liste, mais il faut récupérer tous les buckets du compte.
+
+Q7 : Au 2e lancement create_function lève ResourceConflictException car la lambda existe déjà.
+Le script n'était donc pas idempotent donc il faut qu'on intercepte cette exception comme pour le bucket.
