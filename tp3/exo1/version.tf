@@ -1,4 +1,5 @@
-# Définition des versions et des providersterraform {
+# Définition des versions et des providers
+terraform {
   required_version = "~> 1.0"
 
   required_providers {
